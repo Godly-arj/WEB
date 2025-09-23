@@ -1,12 +1,572 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title> SEVENS! </title>
-    </head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Table Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    <body><h1>wat's up guys</h1>
-        <p> Lets gets started :) </p>
-        <h2>how to eat</h2>
-        <p>to live?</p>
-    </body>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .tables-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.8rem;
+        }
+
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .table-card.available {
+            border-color: #2ecc71;
+            background: linear-gradient(135deg, #a8e6cf, #88d8a3);
+        }
+
+        .table-card.occupied {
+            border-color: #e74c3c;
+            background: linear-gradient(135deg, #ffd3d3, #ffb3b3);
+        }
+
+        .table-card.selected {
+            border-color: #3498db;
+            background: linear-gradient(135deg, #a8d8ff, #7fb8ff);
+            transform: translateY(-5px);
+        }
+
+        .table-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .table-status {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .table-guests {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .order-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            height: fit-content;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .menu-item.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .menu-item h4 {
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .menu-item .price {
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .menu-item.selected .price {
+            color: #fff;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .order-summary {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2ecc71;
+            text-align: center;
+            padding-top: 15px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tables-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Restaurant Table Management</h1>
+            <p>Select a table to take orders and manage reservations</p>
+        </div>
+
+        <div class="main-content">
+            <div class="tables-section">
+                <h2>Restaurant Tables</h2>
+                <div class="tables-grid" id="tablesGrid"></div>
+            </div>
+
+            <div class="order-section">
+                <div id="tableInfo" class="hidden">
+                    <h3 id="selectedTableTitle">Table Selection</h3>
+                    
+                    <div class="form-group">
+                        <label for="guestCount">Number of Guests:</label>
+                        <input type="number" id="guestCount" min="1" max="10" value="2">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu Items:</label>
+                        <div class="menu-grid" id="menuGrid"></div>
+                    </div>
+
+                    <div class="order-summary" id="orderSummary"></div>
+
+                    <div class="form-group">
+                        <label for="specialNotes">Special Notes:</label>
+                        <textarea id="specialNotes" rows="3" placeholder="Any special instructions..."></textarea>
+                    </div>
+
+                    <button class="btn btn-success" onclick="submitOrder()">Submit Order</button>
+                    <button class="btn btn-danger" onclick="clearTable()">Clear Table</button>
+                </div>
+
+                <div id="selectTablePrompt">
+                    <h3>Please select a table to start taking orders</h3>
+                    <p>Click on any table from the left panel to begin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Restaurant data storage
+        let tables = {};
+        let selectedTable = null;
+        let currentOrder = {};
+
+        // Menu items
+        const menuItems = [
+            { id: 1, name: "Caesar Salad", price: 12.99 },
+            { id: 2, name: "Grilled Chicken", price: 18.99 },
+            { id: 3, name: "Pasta Carbonara", price: 16.50 },
+            { id: 4, name: "Fish & Chips", price: 15.99 },
+            { id: 5, name: "Beef Burger", price: 14.50 },
+            { id: 6, name: "Vegetable Curry", price: 13.99 },
+            { id: 7, name: "Margherita Pizza", price: 17.99 },
+            { id: 8, name: "Chocolate Cake", price: 7.99 },
+            { id: 9, name: "Coffee", price: 3.50 },
+            { id: 10, name: "Fresh Juice", price: 4.99 }
+        ];
+
+        // Initialize tables (20 tables)
+        function initializeTables() {
+            for (let i = 1; i <= 20; i++) {
+                tables[i] = {
+                    number: i,
+                    status: 'available', // available, occupied
+                    guests: 0,
+                    orders: [],
+                    totalAmount: 0,
+                    specialNotes: '',
+                    timestamp: null
+                };
+            }
+        }
+
+        // Render tables grid
+        function renderTables() {
+            const tablesGrid = document.getElementById('tablesGrid');
+            tablesGrid.innerHTML = '';
+
+            for (let i = 1; i <= 20; i++) {
+                const table = tables[i];
+                const tableCard = document.createElement('div');
+                tableCard.className = `table-card ${table.status}`;
+                if (selectedTable === i) {
+                    tableCard.classList.add('selected');
+                }
+
+                tableCard.innerHTML = `
+                    <div class="table-number">T${i}</div>
+                    <div class="table-status">${table.status === 'available' ? '✅ Available' : '🔴 Occupied'}</div>
+                    <div class="table-guests">${table.guests > 0 ? `👥 ${table.guests} guests` : ''}</div>
+                `;
+
+                tableCard.onclick = () => selectTable(i);
+                tablesGrid.appendChild(tableCard);
+            }
+        }
+
+        // Select table
+        function selectTable(tableNumber) {
+            selectedTable = tableNumber;
+            currentOrder = {};
+            
+            document.getElementById('selectTablePrompt').classList.add('hidden');
+            document.getElementById('tableInfo').classList.remove('hidden');
+            document.getElementById('selectedTableTitle').textContent = `Table ${tableNumber}`;
+            
+            // Set current values
+            document.getElementById('guestCount').value = tables[tableNumber].guests || 2;
+            document.getElementById('specialNotes').value = tables[tableNumber].specialNotes || '';
+
+            renderTables();
+            renderMenu();
+            renderOrderSummary();
+        }
+
+        // Render menu items
+        function renderMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                if (currentOrder[item.id]) {
+                    menuItem.classList.add('selected');
+                }
+
+                menuItem.innerHTML = `
+                    <h4>${item.name}</h4>
+                    <div class="price">$${item.price}</div>
+                `;
+
+                menuItem.onclick = () => toggleMenuItem(item);
+                menuGrid.appendChild(menuItem);
+            });
+        }
+
+        // Toggle menu item selection
+        function toggleMenuItem(item) {
+            if (currentOrder[item.id]) {
+                delete currentOrder[item.id];
+            } else {
+                currentOrder[item.id] = {
+                    ...item,
+                    quantity: 1
+                };
+            }
+            renderMenu();
+            renderOrderSummary();
+        }
+
+        // Render order summary
+        function renderOrderSummary() {
+            const orderSummary = document.getElementById('orderSummary');
+            
+            if (Object.keys(currentOrder).length === 0) {
+                orderSummary.innerHTML = '<p>No items selected</p>';
+                return;
+            }
+
+            let html = '<h4>Current Order:</h4>';
+            let total = 0;
+
+            Object.values(currentOrder).forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                html += `
+                    <div class="order-item">
+                        <span>${item.name}</span>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" onclick="changeQuantity(${item.id}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                            <span>$${itemTotal.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `<div class="total">Total: $${total.toFixed(2)}</div>`;
+            orderSummary.innerHTML = html;
+        }
+
+        // Change quantity
+        function changeQuantity(itemId, change) {
+            if (currentOrder[itemId]) {
+                currentOrder[itemId].quantity += change;
+                if (currentOrder[itemId].quantity <= 0) {
+                    delete currentOrder[itemId];
+                }
+            }
+            renderMenu();
+            renderOrderSummary();
+        }
+
+        // Submit order
+        function submitOrder() {
+            if (!selectedTable || Object.keys(currentOrder).length === 0) {
+                alert('Please select a table and add items to the order.');
+                return;
+            }
+
+            const guestCount = parseInt(document.getElementById('guestCount').value);
+            const specialNotes = document.getElementById('specialNotes').value;
+
+            // Calculate total
+            const total = Object.values(currentOrder).reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update table data
+            tables[selectedTable] = {
+                ...tables[selectedTable],
+                status: 'occupied',
+                guests: guestCount,
+                orders: Object.values(currentOrder),
+                totalAmount: total,
+                specialNotes: specialNotes,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to localStorage for persistence
+            localStorage.setItem('restaurantTables', JSON.stringify(tables));
+
+            alert(`Order submitted successfully for Table ${selectedTable}!\nTotal: $${total.toFixed(2)}\nGuests: ${guestCount}`);
+
+            // Reset form
+            currentOrder = {};
+            renderTables();
+            renderOrderSummary();
+        }
+
+        // Clear table
+        function clearTable() {
+            if (!selectedTable) return;
+
+            if (confirm(`Are you sure you want to clear Table ${selectedTable}?`)) {
+                tables[selectedTable] = {
+                    number: selectedTable,
+                    status: 'available',
+                    guests: 0,
+                    orders: [],
+                    totalAmount: 0,
+                    specialNotes: '',
+                    timestamp: null
+                };
+
+                currentOrder = {};
+                document.getElementById('guestCount').value = 2;
+                document.getElementById('specialNotes').value = '';
+
+                // Save to localStorage
+                localStorage.setItem('restaurantTables', JSON.stringify(tables));
+
+                renderTables();
+                renderOrderSummary();
+                
+                alert(`Table ${selectedTable} has been cleared and is now available.`);
+            }
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedTables = localStorage.getItem('restaurantTables');
+            if (savedTables) {
+                tables = JSON.parse(savedTables);
+            } else {
+                initializeTables();
+            }
+        }
+
+        // Initialize app
+        function init() {
+            loadData();
+            renderTables();
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
 </html>
